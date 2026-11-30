@@ -29,8 +29,10 @@ export function createAuth(env: Env) {
       magicLink({
         expiresIn: 60 * 15, // 15 minutes
         sendMagicLink: async ({ email, url }) => {
-          await sendEmail(env, email, 'Your sign-in link',
+          const sent = await sendEmail(env, email, 'Your sign-in link',
             `Click the link below to sign in. It works once and expires in 15 minutes.\n\n${url}\n\nIf you didn't ask for this, you can ignore this email.`);
+          // Fail loudly so the user sees an error instead of waiting for an email that never arrives.
+          if (!sent) throw new Error('Could not send the sign-in email');
         },
       }),
     ],

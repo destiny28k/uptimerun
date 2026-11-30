@@ -8,6 +8,7 @@ interface Props {
   title?: string;          // full <title>; keep ≤ 60 characters, main keyword first
   description?: string;    // ≤ 155 characters
   noindex?: boolean;       // dashboards, auth pages, 404
+  analytics?: boolean;     // load GA; defaults to indexable pages only
   image?: string;          // OG image path (1200×630)
   jsonLd?: object[];       // extra structured data for this page
   breadcrumb?: { name: string; path: string }[];
@@ -16,6 +17,7 @@ const {
   title = `${SITE.name}: Free Website Uptime Monitoring & Status Pages`,
   description = SITE.description,
   noindex = false,
+  analytics = !noindex,
   image = '/og/default.png',
   jsonLd = [],
   breadcrumb,
@@ -87,7 +89,7 @@ const schema = [
 
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
 
-    {SITE.gaId && !noindex && (
+    {SITE.gaId && analytics && (
       <script is:inline define:vars={{ gaId: SITE.gaId, host: new URL(SITE.url).hostname }}>
         // Owner's own devices: open any page with ?notrack=1 once to stop counting this browser
         // (?notrack=0 turns it back on). Stored in localStorage, so it survives network/IP changes.

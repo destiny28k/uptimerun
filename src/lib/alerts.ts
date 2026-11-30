@@ -67,14 +67,15 @@ function esc(s: string) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-export async function sendEmail(env: Env, to: string, subject: string, text: string) {
-  if (!env.RESEND_API_KEY) return console.log(`[alert:email → ${to}] ${subject}\n${text}`);
+export async function sendEmail(env: Env, to: string, subject: string, text: string): Promise<boolean> {
+  if (!env.RESEND_API_KEY) { console.log(`[alert:email → ${to}] ${subject}\n${text}`); return true; }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
     body: JSON.stringify({ from: env.EMAIL_FROM, to, subject, text }),
   });
   if (!res.ok) console.error('Resend error', res.status, await res.text());
+  return res.ok;
 }
 
 export async function sendTelegram(env: Env, chatId: string, html: string) {
