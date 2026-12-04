@@ -1,0 +1,42 @@
+---
+// Guides hub: /guides.
+import Base from '../../layouts/Base.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { GUIDES } from '../../data/guides';
+import { SITE } from '../../site';
+
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Website monitoring guides',
+  itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.heading, url: new URL(`/guides/${g.slug}`, SITE.url).href })),
+}];
+---
+<Base title="Website Monitoring Guides: Downtime, SSL & Domains"
+  description="Plain-English guides to website downtime, HTTP redirects, SSL certificate expiry and domain expiry, with free tools to check your own site."
+  jsonLd={jsonLd} breadcrumb={[{ name: 'Guides', path: '/guides' }]}>
+  <Navbar />
+  <main>
+    <section class="relative overflow-hidden border-b border-white/5">
+      <div class="grid-bg absolute inset-0 pointer-events-none"></div>
+      <div class="glow absolute inset-0 pointer-events-none"></div>
+      <div class="relative mx-auto max-w-3xl px-4 sm:px-6 pt-16 pb-14 sm:pt-24 text-center">
+        <p class="text-sm font-semibold text-brand">Guides</p>
+        <h1 class="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-white text-balance">Website monitoring guides</h1>
+        <p class="mx-auto mt-4 max-w-xl text-slate-400 text-balance">Short, practical answers about downtime, redirects, SSL certificates and domains, each with a free tool to check your own site.</p>
+      </div>
+    </section>
+    <section class="py-16">
+      <div class="mx-auto grid max-w-5xl gap-4 px-4 sm:grid-cols-2 sm:px-6">
+        {GUIDES.map((g) => (
+          <a href={`/guides/${g.slug}`} class="rounded-2xl border border-white/10 bg-ink-900/60 p-6 hover:border-brand/40 transition-colors">
+            <h2 class="font-semibold text-white">{g.heading}</h2>
+            <p class="mt-2 text-sm text-slate-400">{g.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>

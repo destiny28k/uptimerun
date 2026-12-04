@@ -142,8 +142,9 @@ const initials = data.title.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).t
       {data.branding ? (
         <>
           <p class="text-xs text-slate-500">Powered by</p>
-          <Logo />
-          <a href="/signup" class="text-sm font-medium text-brand hover:text-brand-soft">Get a free status page for your site →</a>
+          {/* Absolute links so they still point home once status pages run on customers' own domains. */}
+          <Logo href="https://uptimerun.com/" />
+          <a href="https://uptimerun.com/signup" class="text-sm font-medium text-brand hover:text-brand-soft">Get a free status page and uptime monitoring →</a>
         </>
       ) : (
         <p class="text-xs text-slate-600">{data.title}</p>

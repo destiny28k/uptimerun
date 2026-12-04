@@ -1,0 +1,103 @@
+---
+// Guides: /guides/<slug>. Data lives in src/data/guides.ts.
+import Base from '../../layouts/Base.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { GUIDES, GUIDES_UPDATED } from '../../data/guides';
+import { TOOLS } from '../../data/tools';
+import { SITE } from '../../site';
+
+const g = GUIDES.find((x) => x.slug === Astro.params.slug);
+if (!g) return Astro.rewrite('/404');
+const path = `/guides/${g.slug}`;
+const tool = TOOLS.find((t) => t.slug === g.tool)!;
+const others = GUIDES.filter((x) => x.slug !== g.slug);
+const updated = new Date(GUIDES_UPDATED).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: g.heading,
+    description: g.description,
+    dateModified: GUIDES_UPDATED,
+    mainEntityOfPage: new URL(path, SITE.url).href,
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: new URL('/apple-touch-icon.png', SITE.url).href } },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: g.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+];
+---
+<Base title={g.title} description={g.description} jsonLd={jsonLd}
+  breadcrumb={[{ name: 'Guides', path: '/guides' }, { name: g.heading, path }]}>
+  <Navbar />
+  <main>
+    <section class="relative overflow-hidden border-b border-white/5">
+      <div class="grid-bg absolute inset-0 pointer-events-none"></div>
+      <div class="glow absolute inset-0 pointer-events-none"></div>
+      <div class="relative mx-auto max-w-3xl px-4 sm:px-6 pt-16 pb-14 sm:pt-24 text-center">
+        <nav class="text-xs text-slate-500"><a href="/guides" class="hover:text-slate-300">Guides</a></nav>
+        <h1 class="mt-4 text-3xl sm:text-5xl font-semibold tracking-tight text-white text-balance">{g.heading}</h1>
+        <p class="mx-auto mt-4 max-w-xl text-slate-400 text-balance">{g.lead}</p>
+        <p class="mt-4 text-xs text-slate-500">Updated {updated}</p>
+      </div>
+    </section>
+
+    <article class="mx-auto max-w-3xl px-4 sm:px-6 py-16 space-y-5 text-[15px] leading-relaxed text-slate-400 [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-white [&_strong]:text-slate-200 [&_a]:text-brand [&_a:hover]:text-brand-soft [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_code]:rounded [&_code]:bg-white/5 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-slate-200 [&_code]:break-all">
+      <a href={`/tools/${tool.slug}`} class="!mb-10 flex items-center justify-between gap-4 rounded-2xl border border-brand/25 bg-brand/[0.05] p-5 !text-white no-underline hover:border-brand/50 transition-colors">
+        <span>
+          <span class="block text-xs font-semibold uppercase tracking-wide text-brand">Free tool</span>
+          <span class="mt-1 block font-semibold">{g.toolCta}</span>
+          <span class="mt-0.5 block text-sm text-slate-400">{tool.blurb}</span>
+        </span>
+        <span class="text-brand text-xl">→</span>
+      </a>
+      {g.sections.map((s) => (
+        <>
+          <h2>{s.h}</h2>
+          <Fragment set:html={s.html} />
+        </>
+      ))}
+    </article>
+
+    <section class="border-t border-white/5 py-16">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6">
+        <h2 class="text-2xl font-semibold tracking-tight text-white">Frequently asked questions</h2>
+        <div class="mt-6 divide-y divide-white/5 rounded-2xl border border-white/10">
+          {g.faqs.map(([q, a]) => (
+            <details class="group px-6 py-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white">
+                {q}<span class="text-slate-500 transition-transform group-open:rotate-45 text-xl leading-none">+</span>
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-slate-400">{a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="border-t border-white/5 py-16">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6">
+        <h2 class="text-2xl font-semibold tracking-tight text-white">More guides</h2>
+        <div class="mt-6 grid gap-4 sm:grid-cols-3">
+          {others.map((o) => (
+            <a href={`/guides/${o.slug}`} class="rounded-xl border border-white/10 bg-ink-900/60 p-5 hover:border-brand/40 transition-colors">
+              <p class="font-semibold text-white">{o.heading}</p>
+              <p class="mt-1.5 text-sm text-slate-400">{o.description}</p>
+            </a>
+          ))}
+        </div>
+        <div class="mt-10 rounded-2xl border border-white/10 bg-ink-900/60 p-6 text-center">
+          <p class="font-semibold text-white">Know the moment your site goes down</p>
+          <p class="mt-1.5 text-sm text-slate-400">UptimeRun checks your website, SSL and domain around the clock and emails you when something breaks. Free for 10 websites.</p>
+          <a href="/signup" class="btn-primary mt-5 inline-flex rounded-xl px-6 py-3 text-sm font-semibold text-ink-950">Start monitoring free</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>
